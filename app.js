@@ -1,14 +1,14 @@
 const frames={
  membro:{name:'Membro',note:'Moldura oficial',url:'https://i.ibb.co/MxtG856D/MEMBRO.png',mask:{x:540,y:540,r:246}},
  fundadora1:{name:'Fundadora 1',note:'Modelo 1',url:'https://i.ibb.co/W4h35QBp/Post-Instagram-Dia-das-Crian-as-Imagina-o-Foto-2.png',mask:{x:540,y:540,r:246}},
- fundadora2:{name:'Fundadora 2',note:'Modelo 2',url:'https://i.ibb.co/4RXcYGV6/A-FUNDADORA.png',mask:{x:540,y:540,r:246}},
  lider:{name:'Líder',note:'Modelo liderança',url:'https://i.ibb.co/JR9zMXvv/l-DER.png',mask:{x:540,y:540,r:246}},
+ diretor:{name:'Diretor',note:'Modelo diretoria',url:'diretor.jpg',mask:{x:540,y:540,r:246}},
  marketing:{name:'Marketing',note:'Modelo equipe',url:'https://i.ibb.co/HDKkq5Zp/marketing.png',mask:{x:540,y:540,r:246}}
 };
 const $=id=>document.getElementById(id); const canvas=$('canvas'), ctx=canvas.getContext('2d');
 let current='membro', frameImg=null, frameClean=null, userImg=null;
 let st={scale:1,x:0,y:0,rot:0}, dragging=false, start={};
-function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src+(src.includes('?')?'&':'?')+'v='+(Date.now());});}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image(); const isRemote=/^https?:\/\//i.test(src); if(isRemote) i.crossOrigin='anonymous'; i.onload=()=>res(i); i.onerror=()=>rej(new Error('Falha ao carregar: '+src)); i.src=isRemote ? src+(src.includes('?')?'&':'?')+'v='+Date.now() : src;});}
 function buildFrameList(){const list=$('frameList'); list.innerHTML=''; Object.entries(frames).forEach(([k,f])=>{const b=document.createElement('button');b.className='frame-card'+(k===current?' active':'');b.innerHTML=`<img class="thumb" src="${f.url}"><span><strong>${f.name}</strong><small>${f.note}</small></span>`;b.onclick=()=>selectFrame(k);list.appendChild(b);});}
 async function selectFrame(k){current=k; buildFrameList(); $('status').textContent='Carregando moldura'; frameImg=await loadImg(frames[k].url); frameClean=makeCleanFrame(frameImg,frames[k].mask); render(); $('status').textContent=userImg?'Foto carregada':'Envie uma foto';}
 function makeCleanFrame(img,mask){const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.drawImage(img,0,0,1080,1080); /* remove SOMENTE o miolo para o preto não tampar a foto */ x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(mask.x,mask.y,mask.r,0,Math.PI*2);x.fill();x.restore();return c;}
