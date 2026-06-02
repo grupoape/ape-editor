@@ -3,7 +3,12 @@ const frames={
  fundadora1:{name:'Fundadora 1',note:'Modelo 1',url:'https://i.ibb.co/W4h35QBp/Post-Instagram-Dia-das-Crian-as-Imagina-o-Foto-2.png',mask:{x:540,y:540,r:246}},
  lider:{name:'Líder',note:'Modelo liderança',url:'https://i.ibb.co/JR9zMXvv/l-DER.png',mask:{x:540,y:540,r:246}},
  diretor:{name:'Diretor',note:'Modelo diretoria',url:'diretor.jpg',mask:{x:540,y:540,r:246}},
- marketing:{name:'Marketing',note:'Modelo equipe',url:'https://i.ibb.co/HDKkq5Zp/marketing.png',mask:{x:540,y:540,r:246}}
+ marketing:{name:'Marketing',note:'Modelo equipe',url:'https://i.ibb.co/HDKkq5Zp/marketing.png',mask:{x:540,y:540,r:246}},
+ anv_diretor:{name:'Aniversário Diretor',note:'Borda de aniversário',url:'ANV_DIRETOR.png',mask:{x:539,y:578,r:236}},
+ anv_fundadora:{name:'Aniversário Fundadora',note:'Borda de aniversário',url:'ANV_FUNDADORA.png',mask:{x:540,y:590,r:248}},
+ anv_lider:{name:'Aniversário Líder',note:'Borda de aniversário',url:'ANV_LIDER.png',mask:{x:540,y:581,r:238}},
+ anv_marketing:{name:'Aniversário Marketing',note:'Borda de aniversário',url:'ANV_MARKETING.png',mask:{x:537,y:574,r:233}},
+ anv_membro:{name:'Aniversário Membro',note:'Borda de aniversário',url:'ANV_MEMBRO.png',mask:{x:540,y:580,r:241}}
 };
 const $=id=>document.getElementById(id); const canvas=$('canvas'), ctx=canvas.getContext('2d');
 let current='membro', frameImg=null, frameClean=null, userImg=null;
