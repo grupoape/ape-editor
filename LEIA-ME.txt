@@ -1,0 +1,38 @@
+APE — EDITOR DE MOLDURAS — VERSÃO 5
+
+COMO USAR
+Extraia o ZIP inteiro e abra index.html.
+Se o navegador restringir exportações em arquivos locais, abra o terminal
+nesta pasta e execute: python -m http.server 8000
+Depois acesse http://localhost:8000
+
+ACERVO: 20 MOLDURAS
+Oficiais: Membro, Fundadora 1, Líder, Diretor e Marketing.
+Aniversário: Membro, Fundadora, Líder, Diretor e Marketing.
+Natal: Membro, Fundadora, Líder, Diretor e Marketing.
+Ano-Novo: Membro, Fundadora, Líder, Diretor e Marketing.
+Natal usa a versão aprovada com azevinho entre os nomes.
+Ano-Novo usa a versão aprovada branca/azul com Bíblia e ramos brancos/dourados.
+As duas artes Membro aprovadas foram preservadas sem alteração.
+As oito variantes de cargo foram produzidas pela ferramenta integrada de
+edição de imagens; os prompts estão em assets/colecoes-sazonais.txt.
+
+FUNCIONALIDADES
+Filtros de coleção, busca por cargo, envio e arraste de foto,
+zoom, rotação, posição, centralização, redefinição, PNG/JPG 1080 x 1080,
+download da moldura original, centro transparente e acervo completo.
+As imagens ficam armazenadas junto ao site; a foto é processada no navegador.
+Cada nova moldura tem recorte central medido individualmente.
+Cartões com miniaturas alinhadas pelo topo e espaço uniforme nas legendas.
+
+VALIDAÇÃO DESTA VERSÃO
+20 arquivos conferidos e catálogo sem IDs ou caminhos repetidos.
+10 novas seleções conferidas no navegador, cinco em cada coleção.
+Busca 'ano novo lider', upload, enquadramento e geração de PNG/JPG conferidos.
+Alinhamento medido: cinco cartões com mesma altura, topo de imagem e legenda.
+Teste de regressão: 20 associações e seleção Membro/Fundadora fora de ordem.
+
+PUBLICAR NO GITHUB PAGES
+Copie o conteúdo desta pasta para a pasta publicada do repositório ape-editor.
+Mantenha index.html na raiz e preserve as pastas assets e molduras.
+O endereço público original não foi alterado nesta entrega.

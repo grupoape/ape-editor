@@ -1,58 +1,11 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>APE Editor v5.3.3 Diretor</title>
-<link rel="stylesheet" href="styles.css" />
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101722"><meta name="description" content="Escolha sua moldura APE, ajuste sua foto e baixe sua imagem."><title>APE • Editor de molduras</title><link rel="stylesheet" href="studio.css?v=5"></head>
 <body>
-<div id="deviceScreen" class="device-screen">
-  <div class="hero-card">
-    <div class="brand-badge">APE EDITOR</div>
-    <h1>Como você está acessando?</h1>
-    <p>Escolha o modo ideal para abrir o editor com o tamanho certo.</p>
-    <div class="device-actions">
-      <button id="pcMode" class="device-btn">💻 <span>Computador</span></button>
-      <button id="mobileMode" class="device-btn">📱 <span>Celular</span></button>
-    </div>
-  </div>
-</div>
+<header><a class="brand" href="./" aria-label="Adoradores por Excelência — início"><img class="brand-logo" src="assets/logo-ape.png" alt="APEStudio" width="110" height="110"><span class="brand-name">Adoradores<span>por Excelência</span></span></a><a class="archive" aria-label="Baixar acervo completo" href="molduras.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>Acervo completo</a></header>
+<main>
+<aside class="library panel"><div class="section-heading"><h1>Molduras</h1><span class="collection-badge">COLEÇÃO APE</span></div><p>Uma comunidade. A sua identidade.</p><label class="sr-only" for="search">Buscar moldura</label><input id="search" type="search" placeholder="Buscar moldura…"><div class="tabs" role="group" aria-label="Categoria"><button data-filter="Todas" aria-pressed="true">Todas</button><button data-filter="Oficiais" aria-pressed="false">Oficiais</button><button data-filter="Aniversário" aria-pressed="false">Aniversário</button><button data-filter="Natal" aria-pressed="false">Natal</button><button data-filter="Ano-Novo" aria-pressed="false">Ano-Novo</button></div><div id="count" class="count"></div><div id="frameList" class="frame-list"></div><p class="library-note">20 molduras · 4 coleções · 5 cargos.</p></aside>
+<section class="workspace"><div class="stage-head"><div><div class="eyebrow">SEU ESPAÇO DE CRIAÇÃO</div><h2 id="frameTitle">Membro</h2></div><span class="resolution">1080 × 1080 px</span></div><div class="stage"><span class="canvas-corner corner-top" aria-hidden="true"></span><canvas id="canvas" width="1080" height="1080" aria-label="Prévia da foto com a moldura selecionada"></canvas><span class="canvas-corner corner-bottom" aria-hidden="true"></span></div><p class="hint">Arraste para posicionar · Role para ampliar</p><div id="status" role="status" aria-live="polite">Carregando moldura…</div><div class="frame-downloads"><button id="originalBtn" class="text-btn">Baixar moldura original</button><button id="transparentBtn" class="text-btn" disabled>Baixar com centro transparente</button></div></section>
+<aside class="settings panel"><div class="section-heading"><h2>Sua foto</h2><span class="edit-label">PERSONALIZAR</span></div><p class="settings-intro">O próximo detalhe é você.</p><label class="upload-box" id="dropzone" for="imageUpload"><span class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><strong>Escolher foto</strong><small>Ou arraste uma imagem aqui</small><input id="imageUpload" type="file" accept="image/*"></label><p class="privacy">Privado por natureza. Sua foto fica com você.</p><fieldset id="controls" disabled><legend>Enquadramento</legend><div class="control"><label for="scale">Zoom <output id="scaleVal">100%</output></label><input id="scale" type="range" min="100" max="300" value="100"></div><div class="control"><label for="posX">Horizontal <output id="xVal">0</output></label><input id="posX" type="range" min="-540" max="540" value="0"></div><div class="control"><label for="posY">Vertical <output id="yVal">0</output></label><input id="posY" type="range" min="-540" max="540" value="0"></div><div class="control"><label for="rot">Rotação <output id="rotVal">0°</output></label><input id="rot" type="range" min="-180" max="180" value="0"></div><div class="actions"><button id="fitBtn">Redefinir</button><button id="centerBtn">Centralizar</button></div></fieldset><div class="export"><label for="format">Formato do arquivo</label><select id="format"><option value="png">PNG · máxima qualidade</option><option value="jpeg">JPG · arquivo menor</option></select><button id="downloadBtn" class="primary" disabled>Exportar imagem</button><small>Imagem quadrada, pronta para compartilhar.</small></div></aside>
+</main><footer><span>ADORADORES POR EXCELÊNCIA</span><span>Sua identidade em cada detalhe.</span></footer><script src="modelos.js?v=5"></script><script src="app.js?v=5"></script></body></html>
 
-<main id="app" class="app hidden">
-  <aside class="sidebar">
-    <div class="topline">
-      <button id="changeDevice" class="ghost-btn">↩ Trocar modo</button>
-      <span id="modeBadge" class="mode-badge">PC</span>
-    </div>
-    <section class="panel">
-      <h2>Molduras</h2>
-      <div id="frameList" class="frame-list"></div>
-    </section>
-    <section class="panel upload-panel">
-      <label class="upload-box" for="imageUpload">
-        <input id="imageUpload" type="file" accept="image/*" />
-        <strong>Enviar foto</strong>
-        <small>Clique aqui ou arraste uma imagem</small>
-      </label>
-      <div class="actions-row">
-        <button id="fitBtn" class="secondary-btn">Encaixar</button>
-        <button id="centerBtn" class="secondary-btn">Centralizar</button>
-      </div>
-    </section>
-    <section class="panel controls">
-      <div class="control"><label>Tamanho <b id="scaleVal">100%</b></label><input id="scale" type="range" min="30" max="260" value="100"></div>
-      <div class="control"><label>Horizontal <b id="xVal">0</b></label><input id="posX" type="range" min="-180" max="180" value="0"></div>
-      <div class="control"><label>Vertical <b id="yVal">0</b></label><input id="posY" type="range" min="-180" max="180" value="0"></div>
-      <div class="control"><label>Rotação <b id="rotVal">0°</b></label><input id="rot" type="range" min="-30" max="30" value="0"></div>
-    </section>
-    <button id="downloadBtn" class="download-btn">Baixar Foto</button>
-  </aside>
-  <section class="stage-wrap">
-    <div class="stage-head"><div><span>Prévia ao vivo</span><h1>Resultado final</h1></div><span class="status" id="status">Envie uma foto</span></div>
-    <div class="stage"><canvas id="canvas" width="1080" height="1080"></canvas></div>
-  </section>
-</main>
-<script src="app.js"></script>
-</body>
-</html>
