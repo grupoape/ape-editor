@@ -1,92 +1,37 @@
-const $ = id => document.getElementById(id);
-const canvas = $('canvas'), ctx = canvas.getContext('2d');
-let current = FRAMES[0], clean = null, photo = null, category = 'Todas', request = 0, uploadRequest = 0;
-let state = {zoom: 1, x: 0, y: 0, rotation: 0}, drag = null;
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-function status(text) { $('status').textContent = text; }
-function loadImage(url) { return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(new Error('Imagem indisponível')); img.src = url; }); }
-function normalize(text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-·]/g, ' '); }
-function maskPath(context, mask) {
- context.beginPath();
- if (mask.rx && mask.ry) context.ellipse(mask.x, mask.y, mask.rx, mask.ry, 0, 0, Math.PI * 2);
- else context.arc(mask.x, mask.y, mask.r, 0, Math.PI * 2);
+const frames={
+ membro:{name:'Membro',note:'Moldura oficial',url:'https://i.ibb.co/MxtG856D/MEMBRO.png',mask:{x:540,y:540,r:246}},
+ fundadora1:{name:'Fundadora 1',note:'Modelo 1',url:'https://i.ibb.co/W4h35QBp/Post-Instagram-Dia-das-Crian-as-Imagina-o-Foto-2.png',mask:{x:540,y:540,r:246}},
+ lider:{name:'Líder',note:'Modelo liderança',url:'https://i.ibb.co/JR9zMXvv/l-DER.png',mask:{x:540,y:540,r:246}},
+ diretor:{name:'Diretor',note:'Modelo diretoria',url:'diretor.jpg',mask:{x:540,y:540,r:246}},
+ marketing:{name:'Marketing',note:'Modelo equipe',url:'https://i.ibb.co/HDKkq5Zp/marketing.png',mask:{x:540,y:540,r:246}},
+ anv_diretor:{name:'Aniversário Diretor',note:'Borda de aniversário',url:'ANV_DIRETOR.png',mask:{x:539,y:578,r:236}},
+ anv_fundadora:{name:'Aniversário Fundadora',note:'Borda de aniversário',url:'ANV_FUNDADORA.png',mask:{x:540,y:590,r:248}},
+ anv_lider:{name:'Aniversário Líder',note:'Borda de aniversário',url:'ANV_LIDER.png',mask:{x:540,y:581,r:238}},
+ anv_marketing:{name:'Aniversário Marketing',note:'Borda de aniversário',url:'ANV_MARKETING.png',mask:{x:537,y:574,r:233}},
+ anv_membro:{name:'Aniversário Membro',note:'Borda de aniversário',url:'ANV_MEMBRO.png',mask:{x:540,y:580,r:241}}
+};
+const $=id=>document.getElementById(id); const canvas=$('canvas'), ctx=canvas.getContext('2d');
+let current='membro', frameImg=null, frameClean=null, userImg=null;
+let st={scale:1,x:0,y:0,rot:0}, dragging=false, start={};
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image(); const isRemote=/^https?:\/\//i.test(src); if(isRemote) i.crossOrigin='anonymous'; i.onload=()=>res(i); i.onerror=()=>rej(new Error('Falha ao carregar: '+src)); i.src=isRemote ? src+(src.includes('?')?'&':'?')+'v='+Date.now() : src;});}
+function buildFrameList(){const list=$('frameList'); list.innerHTML=''; Object.entries(frames).forEach(([k,f])=>{const b=document.createElement('button');b.className='frame-card'+(k===current?' active':'');b.innerHTML=`<img class="thumb" src="${f.url}"><span><strong>${f.name}</strong><small>${f.note}</small></span>`;b.onclick=()=>selectFrame(k);list.appendChild(b);});}
+async function selectFrame(k){current=k; buildFrameList(); $('status').textContent='Carregando moldura'; frameImg=await loadImg(frames[k].url); frameClean=makeCleanFrame(frameImg,frames[k].mask); render(); $('status').textContent=userImg?'Foto carregada':'Envie uma foto';}
+function makeCleanFrame(img,mask){const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');x.drawImage(img,0,0,1080,1080); /* remove SOMENTE o miolo para o preto não tampar a foto */ x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(mask.x,mask.y,mask.r,0,Math.PI*2);x.fill();x.restore();return c;}
+function fitImage(){if(!userImg)return; const m=frames[current].mask; const base=Math.max((m.r*2)/userImg.width,(m.r*2)/userImg.height); st.scale=base*1.08; st.x=0; st.y=0; st.rot=0; sync(); render();}
+function sync(){ $('scale').value=Math.round(st.scale*100);$('posX').value=Math.round(st.x);$('posY').value=Math.round(st.y);$('rot').value=Math.round(st.rot*180/Math.PI); $('scaleVal').textContent=Math.round(st.scale*100)+'%';$('xVal').textContent=Math.round(st.x);$('yVal').textContent=Math.round(st.y);$('rotVal').textContent=Math.round(st.rot*180/Math.PI)+'°';}
+function render(){ctx.clearRect(0,0,1080,1080); ctx.fillStyle='#000';ctx.fillRect(0,0,1080,1080); const m=frames[current].mask;
+ if(userImg){ctx.save();ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.clip();ctx.translate(m.x+st.x,m.y+st.y);ctx.rotate(st.rot);const w=userImg.width*st.scale,h=userImg.height*st.scale;ctx.drawImage(userImg,-w/2,-h/2,w,h);ctx.restore();}
+ if(frameClean)ctx.drawImage(frameClean,0,0,1080,1080);
 }
-function buildList() {
- const list = $('frameList'); list.replaceChildren();
- const terms = normalize($('search').value).trim().split(/\s+/).filter(Boolean);
- const results = FRAMES.filter(f => (category === 'Todas' || f.category === category) && terms.every(term => normalize(f.name).includes(term)));
- $('count').textContent = results.length + (results.length === 1 ? ' moldura disponível' : ' molduras disponíveis');
- for (const frame of results) {
-  const button = document.createElement('button'); button.className = 'frame-card'; button.dataset.frameId = frame.id; button.setAttribute('aria-label', frame.name); button.setAttribute('aria-pressed', String(frame.id === current.id));
-  const img = document.createElement('img'); img.src = frame.file; img.alt = ''; img.loading = 'lazy';
-  const label = document.createElement('strong'); label.textContent = frame.name;
-  button.append(img, label); button.onclick = () => selectFrame(frame); list.append(button);
- }
- if (!results.length) { const p = document.createElement('p'); p.textContent = 'Nenhuma moldura encontrada. Tente outro cargo.'; list.append(p); }
-}
-function updateButtons() { $('downloadBtn').disabled = !photo || !clean; $('transparentBtn').disabled = !clean; $('controls').disabled = !photo; }
-async function selectFrame(frame) {
- const token = ++request; current = frame; clean = null; drag = null; buildList(); updateButtons(); render(); $('frameTitle').textContent = frame.name; status('Carregando moldura…');
- try {
-  // Only the latest selection may paint the canvas, even if older loads finish later.
-  const image = await loadImage(frame.file); if (token !== request) return;
-  clean = document.createElement('canvas'); clean.width = clean.height = 1080;
-  const c = clean.getContext('2d'); c.drawImage(image, 0, 0, 1080, 1080);
-  c.globalCompositeOperation = 'destination-out'; maskPath(c, frame.mask); c.fill();
-  updateButtons(); render(); status(photo ? 'Tudo pronto para baixar.' : 'Escolha uma foto para começar.');
- } catch { if (token !== request) return; status('Não foi possível carregar a moldura. Selecione-a novamente para tentar.'); }
-}
-function photoScale() {
- if (!photo) return 1;
- const m = current.mask;
- return Math.max((m.rx || m.r) * 2 / photo.naturalWidth, (m.ry || m.r) * 2 / photo.naturalHeight) * state.zoom;
-}
-function render() {
- ctx.clearRect(0, 0, 1080, 1080); ctx.fillStyle = '#101722'; ctx.fillRect(0, 0, 1080, 1080);
- const m = current.mask;
- ctx.save(); maskPath(ctx, m); ctx.clip();
- if (photo) { ctx.translate(m.x + state.x, m.y + state.y); ctx.rotate(state.rotation * Math.PI / 180); const scale = photoScale(); ctx.drawImage(photo, -photo.naturalWidth * scale / 2, -photo.naturalHeight * scale / 2, photo.naturalWidth * scale, photo.naturalHeight * scale); }
- else { ctx.fillStyle = '#26364c'; ctx.fillRect(0, 0, 1080, 1080); ctx.fillStyle = '#e7bf6a'; ctx.textAlign = 'center'; ctx.font = '38px system-ui'; ctx.fillText('Sua foto aqui', m.x, m.y + 12); }
- ctx.restore(); if (clean) ctx.drawImage(clean, 0, 0);
-}
-function sync() {
- $('scale').value = Math.round(state.zoom * 100); $('scaleVal').textContent = Math.round(state.zoom * 100) + '%';
- $('posX').value = Math.round(state.x); $('xVal').textContent = Math.round(state.x);
- $('posY').value = Math.round(state.y); $('yVal').textContent = Math.round(state.y);
- $('rot').value = state.rotation; $('rotVal').textContent = state.rotation + '°';
-}
-async function upload(file) {
- if (!file) return;
- if (!file.type.startsWith('image/')) { status('Escolha um arquivo de imagem, como JPG ou PNG.'); return; }
- if (file.size > 30 * 1024 * 1024) { status('Use uma imagem de até 30 MB.'); return; }
- const token = ++uploadRequest, url = URL.createObjectURL(file);
- try { const img = await loadImage(url); if (token !== uploadRequest) return; photo = img; reset(); updateButtons(); status('Foto carregada. Arraste para ajustar.'); }
- catch { if (token === uploadRequest) status('Não foi possível abrir essa imagem. Tente JPG, PNG ou WebP.'); }
- finally { URL.revokeObjectURL(url); $('imageUpload').value = ''; }
-}
-function reset() { state = {zoom: 1, x: 0, y: 0, rotation: 0}; sync(); render(); }
-$('imageUpload').addEventListener('change', e => upload(e.target.files[0]));
-const zone = $('dropzone');
-['dragenter', 'dragover'].forEach(type => zone.addEventListener(type, e => { e.preventDefault(); zone.classList.add('dragover'); }));
-['dragleave', 'drop'].forEach(type => zone.addEventListener(type, e => { e.preventDefault(); zone.classList.remove('dragover'); }));
-zone.addEventListener('drop', e => upload(e.dataTransfer.files[0]));
-window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => e.preventDefault());
-function point(e) { const r = canvas.getBoundingClientRect(); return {x: (e.clientX - r.left) * 1080 / r.width, y: (e.clientY - r.top) * 1080 / r.height}; }
-canvas.addEventListener('pointerdown', e => { if (!photo || drag || (e.pointerType === 'mouse' && e.button !== 0)) return; canvas.setPointerCapture(e.pointerId); drag = {id: e.pointerId, p: point(e), x: state.x, y: state.y}; canvas.style.cursor = 'grabbing'; });
-canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const p = point(e); state.x = clamp(drag.x + p.x - drag.p.x, -540, 540); state.y = clamp(drag.y + p.y - drag.p.y, -540, 540); sync(); render(); });
-['pointerup','pointercancel','lostpointercapture'].forEach(type => canvas.addEventListener(type, () => { drag = null; canvas.style.cursor = 'grab'; }));
-canvas.addEventListener('wheel', e => { if (!photo) return; e.preventDefault(); state.zoom = clamp(state.zoom + (e.deltaY < 0 ? .05 : -.05), 1, 3); sync(); render(); }, {passive: false});
-['scale','posX','posY','rot'].forEach(id => $(id).addEventListener('input', () => { state.zoom = +$('scale').value / 100; state.x = +$('posX').value; state.y = +$('posY').value; state.rotation = +$('rot').value; sync(); render(); }));
-$('fitBtn').onclick = reset;
-$('centerBtn').onclick = () => { state.x = state.y = 0; sync(); render(); };
-$('search').addEventListener('input', buildList);
-document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { category = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); buildList(); });
-function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); }
-function exportCanvas(source, filename, type = 'image/png') {
- try { source.toBlob(blob => { if (!blob) { status('Não foi possível gerar o arquivo. Tente novamente.'); return; } const url = URL.createObjectURL(blob); download(url, filename); setTimeout(() => URL.revokeObjectURL(url), 30000); status('Arquivo preparado para download.'); }, type, .95); }
- catch { status('Não foi possível exportar. Abra o editor pelo servidor local indicado no LEIA-ME.'); }
-}
-$('downloadBtn').onclick = () => { if (!photo || !clean) return; render(); const format = $('format').value; exportCanvas(canvas, 'APE-' + current.id + '.' + (format === 'jpeg' ? 'jpg' : 'png'), 'image/' + format); };
-$('originalBtn').onclick = () => download(current.file, current.file.split('/').pop());
-$('transparentBtn').onclick = () => { if (clean) exportCanvas(clean, 'APE-' + current.id + '-centro-transparente.png'); };
-sync(); selectFrame(current);
+function pos(evt){const r=canvas.getBoundingClientRect(); const t=evt.touches?evt.touches[0]:evt; return {x:(t.clientX-r.left)*1080/r.width,y:(t.clientY-r.top)*1080/r.height};}
+canvas.addEventListener('pointerdown',e=>{if(!userImg)return; dragging=true; canvas.setPointerCapture(e.pointerId); const p=pos(e); start={px:p.x,py:p.y,x:st.x,y:st.y};});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return; const p=pos(e); st.x=start.x+(p.x-start.px); st.y=start.y+(p.y-start.py); sync(); render();});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault(); if(!userImg)return; st.scale=Math.max(.3,Math.min(3,st.scale+(e.deltaY<0?.06:-.06))); sync(); render();},{passive:false});
+$('imageUpload').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{const i=new Image(); i.onload=()=>{userImg=i; fitImage(); $('status').textContent='Foto carregada';}; i.src=ev.target.result;}; r.readAsDataURL(f);});
+['scale','posX','posY','rot'].forEach(id=>$(id).addEventListener('input',()=>{st.scale=+$('scale').value/100; st.x=+$('posX').value; st.y=+$('posY').value; st.rot=+$('rot').value*Math.PI/180; sync(); render();}));
+$('fitBtn').onclick=fitImage; $('centerBtn').onclick=()=>{st.x=0;st.y=0;st.rot=0;sync();render();};
+$('downloadBtn').onclick=()=>{render(); const a=document.createElement('a'); a.download=`APE-${frames[current].name.replaceAll(' ','-')}.jpg`; a.href=canvas.toDataURL('image/jpeg',0.95); a.click();};
+function openApp(mode){document.body.classList.toggle('mobile',mode==='mobile');$('deviceScreen').classList.add('hidden');$('app').classList.remove('hidden');$('modeBadge').textContent=mode==='mobile'?'CELULAR':'PC'; setTimeout(()=>render(),50);}
+$('pcMode').onclick=()=>openApp('pc'); $('mobileMode').onclick=()=>openApp('mobile'); $('changeDevice').onclick=()=>{$('app').classList.add('hidden');$('deviceScreen').classList.remove('hidden');};
+buildFrameList(); selectFrame(current); sync();
